@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Burmese Voice Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#101827;color:white;
+ font-family:Arial,sans-serif
+}
+.app{max-width:500px;margin:auto}
+h1{color:#65d6ff;text-align:center}
+p{color:#b9c5d6;text-align:center}
+textarea,select{
+ width:100%;padding:15px;margin:10px 0;
+ border-radius:12px;border:1px solid #34445d;
+ background:#1d293b;color:white;font-size:16px
+}
+textarea{height:160px}
+button{
+ width:100%;padding:15px;margin:7px 0;
+ border:0;border-radius:12px;
+ background:#1689e8;color:white;
+ font-size:16px;font-weight:bold
+}
+.stop{background:#e34d5b}
+.panel{
+ background:#1d293b;padding:18px;
+ border-radius:18px;margin-top:20px
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🎙 Burmese Voice Studio</h1>
+<p>Myanmar Text To Speech Studio</p>
+
+<div class="panel">
+<label>မြန်မာစာ ရိုက်ထည့်ပါ</label>
+<textarea id="txt" placeholder="မင်္ဂလာပါ။ Burmese Voice Studio မှ ကြိုဆိုပါတယ်။"></textarea>
+
+<label>အသံရွေးချယ်ပါ</label>
+<select id="voice">
+<option value="all">Auto Voice</option>
+<option value="male">Male Voice</option>
+<option value="female">Female Voice</option>
+</select>
+
+<label>အသံအမြန်နှုန်း</label>
+<select id="speed">
+<option value="0.8">Slow</option>
+<option value="1" selected>Normal</option>
+<option value="1.2">Fast</option>
+</select>
+
+<label>အသံအနိမ့်အမြင့်</label>
+<select id="pitch">
+<option value="0.8">Low</option>
+<option value="1" selected>Normal</option>
+<option value="1.2">High</option>
+</select>
+
+<button onclick="speak()">▶ အသံထုတ်မယ်</button>
+<button class="stop" onclick="speechSynthesis.cancel()">■ ရပ်မယ်</button>
+</div>
+<p id="status">Ready</p>
+</div>
+
+<script>
+function speak(){
+ const text=document.getElementById('txt').value.trim();
+ if(!text){alert('မြန်မာစာ အရင်ထည့်ပါ');return;}
+ if(!('speechSynthesis' in window)){
+ alert('ဒီ Browser မှာ အသံစနစ် မရရှိပါ');
+ return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang='my-MM';
+ msg.rate=Number(document.getElementById('speed').value);
+ msg.pitch=Number(document.getElementById('pitch').value);
+ const voices=speechSynthesis.getVoices();
+ const myVoice=voices.filter(v=>v.lang.toLowerCase().startsWith('my'));
+ if(myVoice.length)msg.voice=myVoice[0];
+ msg.onstart=()=>document.getElementById('status').innerText='Playing...';
+ msg.onend=()=>document.getElementById('status').innerText='Finished';
+ msg.onerror=()=>document.getElementById('status').innerText='Voice unavailable';
+ speechSynthesis.speak(msg);
+}
+</script>
+</body>
+</html>
